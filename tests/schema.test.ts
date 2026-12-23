@@ -116,7 +116,7 @@ describe('homepage JSON-LD', () => {
   it('carries the full name and every alias, and shows the aliases on the page', () => {
     const person = nodes('index.html').find((n) => n['@type'] === 'Person');
     expect(person.name).toBe('Erik Felipe Rivera');
-    expect(person.alternateName).toEqual(['Erik Rivera', 'Erik Rivera Spalding']);
+    expect(person.alternateName).toEqual(['Erik Rivera', 'Erik Rivera Spalding', 'Erik Spalding']);
     expect(visibleText('index.html')).toContain(ERIK.alternateNames.join(', '));
   });
 

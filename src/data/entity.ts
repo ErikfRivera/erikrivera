@@ -74,7 +74,7 @@ export const ERIK = {
   /** Everyday name used in titles, bios, captions, and the site name. */
   displayName: 'Erik Rivera',
   /** Person.alternateName; rendered in the "At a glance" block. */
-  alternateNames: ['Erik Rivera', 'Erik Rivera Spalding'],
+  alternateNames: ['Erik Rivera', 'Erik Rivera Spalding', 'Erik Spalding'],
   givenName: 'Erik',
   additionalName: 'Felipe',
   familyName: 'Rivera',
