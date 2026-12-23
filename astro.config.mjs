@@ -11,7 +11,7 @@ export default defineConfig({
   integrations: [
     // Emits the root as `https://www.erikrivera.com` (no path). An empty path
     // is equivalent to `/` per RFC 3986 6.2.3, so this matches the canonical
-    // tag. Vercel enforces the no-slash shape for /about and /press.
+    // tag. Vercel enforces the no-slash shape for /press.
     sitemap(),
   ],
 });

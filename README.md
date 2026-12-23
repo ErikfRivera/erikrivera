@@ -53,8 +53,8 @@ src/data/entity.ts          Single source of truth
 src/components/SEOHead      Canonical URL, OG/Twitter, rel=me, JSON-LD — one place
 src/components/PersonSchema  Builds the JSON-LD @graph
 src/layouts/Base.astro      Shell + all styles
-src/pages/{index,about,press,404}.astro
-tests/schema.test.ts        Regression suite (37 tests)
+src/pages/{index,press,404}.astro
+tests/schema.test.ts        Regression suite
 public/images/              Permanent headshot assets
 ```
 
@@ -81,7 +81,7 @@ Required later to claim the panel; the panel has to exist first.
    domain property covers www, non-www, http and https in one).
 2. Verify with the DNS TXT record in GoDaddy: host `@`, value `google-site-verification=…`.
 3. Submit `https://www.erikrivera.com/sitemap-index.xml`.
-4. Confirm `/`, `/about`, and `/press` each report "URL is on Google" via URL Inspection.
+4. Confirm `/` and `/press` each report "URL is on Google" via URL Inspection.
 
 Use the **same Google account that owns the YouTube channel `@erikfrivera`** — shared
 account ownership is a corroborating signal, and panel claiming later runs through it.
@@ -107,7 +107,7 @@ actually resolves.
   "AdEspresso" in any rendered page — in the raw HTML *and* in the visible text.
 - **Bullets2Bandages is labelled "Co-Founder"**, the PRD default. If off-site sources
   will not corroborate it, soften the label in `entity.ts` and add a citation to the
-  `/about` timeline entry.
+  homepage timeline entry.
 - **Altva is not listed.** Kept off the entity home to hold the OnePet association
   tight; add it to `ventures` if that changes.
 - **`birthDate` / `birthPlace` are omitted.** They would enrich a panel, but they are
