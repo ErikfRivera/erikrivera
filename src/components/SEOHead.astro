@@ -24,7 +24,7 @@ const canonical = new URL(path, ERIK.canonicalUrl).href;
 
 <title>{title}</title>
 <meta name="description" content={description} />
-<meta name="author" content={ERIK.name} />
+<meta name="author" content={ERIK.displayName} />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta name="theme-color" content="#f9f8f6" />
 <link rel="canonical" href={canonical} />
@@ -42,7 +42,7 @@ const canonical = new URL(path, ERIK.canonicalUrl).href;
 <meta property="og:image:height" content={String(ERIK.ogImageHeight)} />
 <meta property="og:image:alt" content={ERIK.imageCaption} />
 <meta property="og:locale" content="en_US" />
-<meta property="og:site_name" content={ERIK.name} />
+<meta property="og:site_name" content={ERIK.displayName} />
 <meta property="profile:first_name" content={ERIK.givenName} />
 <meta property="profile:last_name" content={ERIK.familyName} />
 <meta property="profile:username" content={ERIK.twitterHandle.replace('@', '')} />

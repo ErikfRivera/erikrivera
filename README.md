@@ -26,6 +26,15 @@ image URL. If you need to change a fact, change it there — the homepage copy, 
 `<title>`, the meta description, the Open Graph tags, the JSON-LD, and the press kit
 all re-derive from it, which is what keeps them from drifting apart.
 
+`name` is the full name (Erik Felipe Rivera: `Person.name` and the homepage H1);
+`displayName` is the everyday name used in titles, bios and captions; `alternateNames`
+feeds `Person.alternateName` and the visible "Also known as" row.
+
+Every company in `ventures` becomes an Organization node linked to Erik. Only add a
+`sameAs` URL after confirming it is that company's own page: open the Wikidata item and
+read its label, or take social links from the company's site. Circufiber is owned by
+Erik personally and must never be marked `onePetBrand`. Bump `lastUpdated` when facts change.
+
 Three values are load-bearing and must not change casually:
 
 - **`entityId`** (`https://www.erikrivera.com/#erik-rivera`) — the stable node the
@@ -45,7 +54,7 @@ src/components/SEOHead      Canonical URL, OG/Twitter, rel=me, JSON-LD — one p
 src/components/PersonSchema  Builds the JSON-LD @graph
 src/layouts/Base.astro      Shell + all styles
 src/pages/{index,about,press,404}.astro
-tests/schema.test.ts        Regression suite (33 assertions)
+tests/schema.test.ts        Regression suite (37 tests)
 public/images/              Permanent headshot assets
 ```
 

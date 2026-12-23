@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { ERIK, operatingVentures, investments } from '../data/entity';
+import { ERIK, operatingVentures, acquisitions, investments } from '../data/entity';
 
 const title = 'Erik Rivera — CEO of OnePet | Naval Academy Grad, Former Navy EOD Officer';
 ---
@@ -15,7 +15,7 @@ const title = 'Erik Rivera — CEO of OnePet | Naval Academy Grad, Former Navy E
       fetchpriority="high"
       decoding="async"
     />
-    <h1 class="name">Erik <em>Rivera</em></h1>
+    <h1 class="name">{ERIK.givenName} {ERIK.additionalName} <em>{ERIK.familyName}</em></h1>
     <p class="lede">{ERIK.shortBio}</p>
     <p class="tagline">making complex things simple</p>
     <address class="location">
@@ -27,6 +27,8 @@ const title = 'Erik Rivera — CEO of OnePet | Naval Academy Grad, Former Navy E
   <section aria-labelledby="glance-heading">
     <h2 id="glance-heading" class="section-label">At a glance</h2>
     <dl class="glance">
+      <dt>Also known as</dt>
+      <dd>{ERIK.alternateNames.join(', ')}</dd>
       <dt>Role</dt>
       <dd>{ERIK.jobTitle}, {ERIK.worksFor.name}</dd>
       <dt>Brands</dt>
@@ -68,6 +70,16 @@ const title = 'Erik Rivera — CEO of OnePet | Naval Academy Grad, Former Navy E
       ))}
     </ul>
 
+    <h3 class="sub-label">Acquired</h3>
+    <ul class="rows">
+      {acquisitions.map((venture) => (
+        <li>
+          <a href={venture.url} rel="noopener"><span class="row-name">{venture.name}</span></a>
+          <span class="row-note">{venture.role} · {venture.note}</span>
+        </li>
+      ))}
+    </ul>
+
     <h3 class="sub-label">Investments</h3>
     <p class="prose">{ERIK.investmentsLede}</p>
     <ul class="rows" style="margin-top:16px">
@@ -79,6 +91,20 @@ const title = 'Erik Rivera — CEO of OnePet | Naval Academy Grad, Former Navy E
             <span class="row-name">{venture.name}</span>
           )}
           <span class="row-note">{venture.role}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <hr />
+
+  <section aria-labelledby="press-heading">
+    <h2 id="press-heading" class="section-label">Press</h2>
+    <ul class="rows">
+      {ERIK.press.map((item) => (
+        <li>
+          <a href={item.url} rel="noopener"><span class="row-name">{item.title}</span></a>
+          <span class="row-note">{item.creditedAs ? `${item.publisher} · as ${item.creditedAs}` : item.publisher}</span>
         </li>
       ))}
     </ul>
