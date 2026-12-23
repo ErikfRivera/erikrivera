@@ -266,12 +266,13 @@ export const ERIK = {
       url: 'https://www.vetspreferred.co',
       kind: 'operating',
       role: 'Founder',
+      established: '2018',
       onePetBrand: true,
       sameAs: ['https://www.instagram.com/vetspreferred/'],
     },
     { name: 'Bullets2Bandages', kind: 'operating', role: 'Co-Founder', established: '2011' },
-    { name: 'ServiceDogs.com', url: 'https://www.servicedogs.com', kind: 'operating', role: 'CEO', onePetBrand: true },
-    { name: 'Total Vet', kind: 'operating', role: 'CEO', onePetBrand: true },
+    { name: 'ServiceDogs.com', url: 'https://www.servicedogs.com', kind: 'operating', role: 'CEO', established: '2025', onePetBrand: true },
+    { name: 'Total Vet', kind: 'operating', role: 'CEO', established: '2025', onePetBrand: true },
     {
       // Bought by Erik personally. NOT a OnePet brand; never set onePetBrand.
       name: 'Circufiber',
