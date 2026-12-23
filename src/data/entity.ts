@@ -310,21 +310,21 @@ export const ERIK = {
 
   timeline: [
     {
-      years: '2003–2007',
+      years: '2000–2004',
       organization: 'United States Naval Academy',
       role: 'Midshipman',
       url: 'https://www.usna.edu/',
       description: 'Graduated from the United States Naval Academy in Annapolis, Maryland.',
     },
     {
-      years: '2007–2013',
+      years: '2004–2010',
       organization: 'U.S. Navy',
-      role: 'Explosive Ordnance Disposal (EOD) Officer',
+      role: 'EOD (Special Operations) Officer',
       description:
-        'Served as a Navy EOD officer, leading teams through high-stakes environments where clarity and precision were non-negotiable.',
+        'Served as a Navy Explosive Ordnance Disposal (EOD) officer, leading teams through high-stakes environments where clarity and precision were non-negotiable.',
     },
     {
-      years: '2012–2016',
+      years: '2011–2016',
       organization: 'Bullets2Bandages',
       role: 'Co-Founder',
       description:
