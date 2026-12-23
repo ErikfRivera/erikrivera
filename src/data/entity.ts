@@ -249,6 +249,7 @@ export const ERIK = {
       url: 'https://www.honestpaws.com',
       kind: 'operating',
       role: 'Founder',
+      established: '2017',
       onePetBrand: true,
       sameAs: [
         'https://www.linkedin.com/company/honest_paws',
