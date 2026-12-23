@@ -6,7 +6,7 @@
  * Every other page REFERENCES it by `@id` so there is exactly one Person node
  * for the entity across the whole site (FR-2, FR-3).
  */
-import { ERIK, sameAs } from '../data/entity';
+import { ERIK, acquisitions, sameAs, type Venture } from '../data/entity';
 
 interface Props {
   mode: 'home' | 'profile' | 'page';
@@ -30,12 +30,49 @@ const imageNode = {
   caption: ERIK.imageCaption,
 };
 
+/** Company @id on its own domain when it has one, else a stable fragment here. */
+function orgId(venture: Venture): string {
+  return venture.url
+    ? new URL('/#organization', venture.url).href
+    : `${ERIK.canonicalUrl}#org-${venture.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+}
+
+const ventures: readonly Venture[] = ERIK.ventures;
+const person = { '@id': ERIK.entityId };
+
+/**
+ * One Organization node per company, each with an explicit edge to Erik:
+ * founder, funder (investments), or Person.owns (acquisitions).
+ */
+const organizationNodes = ventures.map((venture) => {
+  const isEmployer = orgId(venture) === ERIK.worksFor['@id'];
+  return {
+    '@type': 'Organization',
+    '@id': orgId(venture),
+    name: venture.name,
+    ...(venture.url && { url: venture.url }),
+    ...(isEmployer && {
+      description: ERIK.worksFor.description,
+      foundingDate: ERIK.worksFor.foundingDate,
+      employee: person,
+      subOrganization: ventures.filter((v) => v.onePetBrand).map((v) => ({ '@id': orgId(v) })),
+    }),
+    ...(venture.description && { description: venture.description }),
+    ...(venture.onePetBrand && { parentOrganization: { '@id': ERIK.worksFor['@id'] } }),
+    ...(/founder/i.test(venture.role) && { founder: person }),
+    ...(venture.kind === 'investment' && { funder: person }),
+    ...(venture.sameAs && { sameAs: [...venture.sameAs] }),
+  };
+});
+
 const personNode = {
   '@type': 'Person',
   '@id': ERIK.entityId,
   mainEntityOfPage: { '@id': `${ERIK.canonicalUrl}#webpage` },
   name: ERIK.name,
+  alternateName: [...ERIK.alternateNames],
   givenName: ERIK.givenName,
+  additionalName: ERIK.additionalName,
   familyName: ERIK.familyName,
   description: ERIK.shortBio,
   disambiguatingDescription: ERIK.disambiguatingDescription,
@@ -54,19 +91,26 @@ const personNode = {
     '@type': 'Organization',
     '@id': ERIK.worksFor['@id'],
     name: ERIK.worksFor.name,
-    url: ERIK.worksFor.url,
-    foundingDate: ERIK.worksFor.foundingDate,
-    description: ERIK.worksFor.description,
   },
-  alumniOf: {
-    '@type': 'CollegeOrUniversity',
-    name: ERIK.alumniOf.name,
-    url: ERIK.alumniOf.url,
-    sameAs: [...ERIK.alumniOf.sameAs],
-  },
+  owns: acquisitions.map((venture) => ({ '@id': orgId(venture) })),
+  alumniOf: [
+    {
+      '@type': 'CollegeOrUniversity',
+      name: ERIK.alumniOf.name,
+      url: ERIK.alumniOf.url,
+      sameAs: [...ERIK.alumniOf.sameAs],
+    },
+    {
+      '@type': 'Organization',
+      name: ERIK.military.name,
+      url: ERIK.military.url,
+      sameAs: [...ERIK.military.sameAs],
+    },
+  ],
   homeLocation: {
-    '@type': 'Place',
+    '@type': 'City',
     name: ERIK.location.label,
+    sameAs: [...ERIK.location.sameAs],
     address: {
       '@type': 'PostalAddress',
       addressLocality: ERIK.location.addressLocality,
@@ -74,8 +118,17 @@ const personNode = {
       addressCountry: ERIK.location.addressCountry,
     },
   },
-  nationality: { '@type': 'Country', name: ERIK.nationality },
-  knowsAbout: [...ERIK.knowsAbout],
+  nationality: { '@type': 'Country', name: ERIK.nationality, sameAs: ERIK.nationalitySameAs },
+  knowsAbout: ERIK.knowsAbout.map((topic) =>
+    'sameAs' in topic ? { '@type': 'Thing', name: topic.name, sameAs: topic.sameAs } : topic.name,
+  ),
+  subjectOf: ERIK.press.map((item) => ({
+    '@type': item.type,
+    headline: item.title,
+    url: item.url,
+    datePublished: item.datePublished,
+    publisher: { '@type': 'Organization', name: item.publisher },
+  })),
   sameAs: sameAs(),
 };
 
@@ -83,14 +136,28 @@ const websiteNode = {
   '@type': 'WebSite',
   '@id': ERIK.websiteId,
   url: ERIK.canonicalUrl,
-  name: ERIK.name,
+  name: ERIK.displayName,
+  alternateName: ERIK.name,
   description: ERIK.shortBio,
   publisher: { '@id': ERIK.entityId },
   inLanguage: 'en-US',
 };
 
+// Google validates ProfilePage per page and needs mainEntity.name on it, so only
+// the page that defines the Person may be one.
+const PAGE_TYPE = { home: 'ProfilePage', profile: 'AboutPage', page: 'WebPage' } as const;
+
+const breadcrumb = {
+  '@type': 'BreadcrumbList',
+  '@id': `${url}#breadcrumb`,
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: ERIK.displayName, item: ERIK.canonicalUrl },
+    { '@type': 'ListItem', position: 2, name: mode === 'profile' ? 'About' : 'Press kit', item: url },
+  ],
+};
+
 const pageNode = {
-  '@type': mode === 'page' ? 'WebPage' : 'ProfilePage',
+  '@type': PAGE_TYPE[mode],
   '@id': `${url}#webpage`,
   url,
   name: title,
@@ -98,6 +165,7 @@ const pageNode = {
   isPartOf: { '@id': ERIK.websiteId },
   about: { '@id': ERIK.entityId },
   ...(mode === 'page' ? {} : { mainEntity: { '@id': ERIK.entityId } }),
+  ...(mode === 'home' ? { dateModified: ERIK.lastUpdated } : { breadcrumb: { '@id': breadcrumb['@id'] } }),
   primaryImageOfPage: { '@id': IMAGE_ID },
   inLanguage: 'en-US',
 };
@@ -105,8 +173,8 @@ const pageNode = {
 // Non-home pages reference the Person by @id via pageNode.about / .mainEntity
 // instead of redefining the node (FR-3).
 const graph = mode === 'home'
-  ? [personNode, websiteNode, pageNode]
-  : [websiteNode, pageNode];
+  ? [personNode, ...organizationNodes, websiteNode, pageNode]
+  : [websiteNode, pageNode, breadcrumb];
 
 // Escape any "</script" sequence so the JSON can never break out of the tag.
 const json = JSON.stringify({ '@context': CONTEXT, '@graph': graph }).replace(

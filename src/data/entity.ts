@@ -15,16 +15,31 @@
  *      `twitter:description`, and `Person.description` in JSON-LD.
  */
 
-export type VentureRole = 'Founder' | 'Co-Founder' | 'CEO' | 'Investor';
+export type VentureRole = 'Founder' | 'Co-Founder' | 'CEO' | 'Owner' | 'Investor';
 
 export interface Venture {
   name: string;
   url?: string;
-  /** 'operating' renders under "Founded / Operate"; 'investment' under "Investments". */
-  kind: 'operating' | 'investment';
+  /** Renders under "Founded / Operate", "Acquired", or "Investments" respectively. */
+  kind: 'operating' | 'acquired' | 'investment';
   role: VentureRole;
   /** Optional qualifier shown next to the role in the visible ventures list. */
   note?: string;
+  /** True for brands under the OnePet umbrella; emits parentOrganization. */
+  onePetBrand?: boolean;
+  description?: string;
+  /**
+   * Pages that ARE this company (Wikidata, official social accounts, Crunchbase).
+   * Verified against the company's own site or Wikidata. Never guess a handle:
+   * a wrong sameAs merges two entities.
+   */
+  sameAs?: readonly string[];
+}
+
+/** A subject with a verified Wikidata item, or a bare string when none is linked. */
+export interface Topic {
+  name: string;
+  sameAs?: string;
 }
 
 export interface SameAsProfile {
@@ -45,13 +60,23 @@ export interface PressMention {
   title: string;
   publisher: string;
   url: string;
+  type: 'NewsArticle' | 'Article';
+  datePublished: string;
+  /** Set when the piece names him differently from this site. */
+  creditedAs?: string;
 }
 
 const CANONICAL_URL = 'https://www.erikrivera.com/';
 
 export const ERIK = {
-  name: 'Erik Rivera',
+  /** Full name: Person.name in JSON-LD and the homepage H1. */
+  name: 'Erik Felipe Rivera',
+  /** Everyday name used in titles, bios, captions, and the site name. */
+  displayName: 'Erik Rivera',
+  /** Person.alternateName; rendered in the "At a glance" block. */
+  alternateNames: ['Erik Rivera', 'Erik Rivera Spalding', 'Erik Spalding'],
   givenName: 'Erik',
+  additionalName: 'Felipe',
   familyName: 'Rivera',
 
   canonicalUrl: CANONICAL_URL,
@@ -60,13 +85,16 @@ export const ERIK = {
   entityId: 'https://www.erikrivera.com/#erik-rivera',
   websiteId: 'https://www.erikrivera.com/#website',
 
+  /** ProfilePage.dateModified. Update when a fact in this file changes. */
+  lastUpdated: '2026-12-23T00:00:00Z',
+
   /** <= 160 characters. Asserted by tests/schema.test.ts. */
   shortBio:
     'Erik Rivera is the CEO of OnePet, the pet wellness company behind CertaPet and Honest Paws. Naval Academy graduate and former Navy EOD officer.',
 
   longBio: [
     'Erik Rivera is an American entrepreneur and the CEO of OnePet, the pet wellness holding company behind CertaPet, Honest Paws, Vets Preferred, ServiceDogs.com, and Total Vet. He graduated from the United States Naval Academy and served as an Explosive Ordnance Disposal (EOD) officer in the U.S. Navy, leading teams in environments where clarity and precision were non-negotiable.',
-    'After leaving the Navy he founded CertaPet and grew it into OnePet, a group of direct-to-consumer brands serving millions of pet owners across the United States. He also invests in internet businesses where strong fundamentals meet scalable distribution, and lives in San Juan, Puerto Rico.',
+    'After leaving the Navy he founded CertaPet and grew it into OnePet, a group of direct-to-consumer brands serving millions of pet owners across the United States. He also invests in internet businesses where strong fundamentals meet scalable distribution. In December 2026 he personally acquired Circufiber, a brand of socks for people with diabetes. He lives in San Juan, Puerto Rico.',
   ],
 
   /** Fixed by the entity PRD (FR-9). Disambiguates from the stand-up comedian. */
@@ -96,8 +124,14 @@ export const ERIK = {
     url: 'https://www.usna.edu/',
     sameAs: [
       'https://en.wikipedia.org/wiki/United_States_Naval_Academy',
-      'https://www.wikidata.org/wiki/Q1378038',
+      'https://www.wikidata.org/wiki/Q559549',
     ],
+  },
+
+  military: {
+    name: 'United States Navy',
+    url: 'https://www.navy.mil/',
+    sameAs: ['https://en.wikipedia.org/wiki/United_States_Navy', 'https://www.wikidata.org/wiki/Q11220'],
   },
 
   service: 'U.S. Navy EOD officer',
@@ -108,17 +142,19 @@ export const ERIK = {
     addressLocality: 'San Juan',
     addressRegion: 'PR',
     addressCountry: 'US',
+    sameAs: ['https://en.wikipedia.org/wiki/San_Juan,_Puerto_Rico', 'https://www.wikidata.org/wiki/Q41211'],
   },
 
   nationality: 'United States',
+  nationalitySameAs: 'https://www.wikidata.org/wiki/Q30',
 
   /**
    * PERMANENT asset URLs — see rule 2 above. Square image feeds Person.image;
    * the 1200x630 crop feeds og:image / twitter:image.
    */
   imageUrl: 'https://www.erikrivera.com/images/erik-rivera.jpg',
-  imageWidth: 1200,
-  imageHeight: 1200,
+  imageWidth: 400,
+  imageHeight: 400,
   ogImageUrl: 'https://www.erikrivera.com/images/erik-rivera-og.jpg',
   ogImageWidth: 1200,
   ogImageHeight: 630,
@@ -155,14 +191,14 @@ export const ERIK = {
   wikidataQid: null as string | null,
 
   knowsAbout: [
-    'Pet wellness',
-    'Direct-to-consumer brands',
-    'E-commerce',
-    'Entrepreneurship',
-    'Venture investing',
-    'Holding companies',
-    'Consumer health',
-  ],
+    { name: 'Pet wellness' },
+    { name: 'Direct-to-consumer brands', sameAs: 'https://www.wikidata.org/wiki/Q368344' },
+    { name: 'E-commerce', sameAs: 'https://www.wikidata.org/wiki/Q484847' },
+    { name: 'Entrepreneurship', sameAs: 'https://www.wikidata.org/wiki/Q3908516' },
+    { name: 'Venture investing', sameAs: 'https://www.wikidata.org/wiki/Q219409' },
+    { name: 'Holding companies', sameAs: 'https://www.wikidata.org/wiki/Q219577' },
+    { name: 'Consumer health' },
+  ] satisfies Topic[],
 
   /**
    * AdEspresso is an INVESTMENT ONLY. It must never carry a founder role and
@@ -170,43 +206,132 @@ export const ERIK = {
    * tests/schema.test.ts.
    */
   ventures: [
-    { name: 'OnePet', url: 'https://one.pet', kind: 'operating', role: 'CEO' },
-    { name: 'CertaPet', url: 'https://www.certapet.com', kind: 'operating', role: 'Founder' },
-    { name: 'Honest Paws', url: 'https://www.honestpaws.com', kind: 'operating', role: 'Founder' },
-    { name: 'Vets Preferred', url: 'https://www.vetspreferred.co', kind: 'operating', role: 'Founder' },
+    {
+      name: 'OnePet',
+      url: 'https://one.pet',
+      kind: 'operating',
+      role: 'CEO',
+      sameAs: [
+        'https://www.linkedin.com/company/onepet',
+        'https://www.crunchbase.com/organization/onepet',
+      ],
+    },
+    {
+      name: 'CertaPet',
+      url: 'https://www.certapet.com',
+      kind: 'operating',
+      role: 'Founder',
+      onePetBrand: true,
+      sameAs: [
+        'https://www.linkedin.com/company/certapet',
+        'https://www.facebook.com/Certapet/',
+        'https://www.instagram.com/certapet/',
+        'https://www.youtube.com/channel/UCwYZJDEM9qf60rTsJ5oEBnA',
+        'https://www.crunchbase.com/organization/certapet',
+      ],
+    },
+    {
+      name: 'Honest Paws',
+      url: 'https://www.honestpaws.com',
+      kind: 'operating',
+      role: 'Founder',
+      onePetBrand: true,
+      sameAs: [
+        'https://www.linkedin.com/company/honest_paws',
+        'https://www.facebook.com/HonestPaws/',
+        'https://www.instagram.com/honestpaws/',
+        'https://www.youtube.com/c/honestpaws',
+        'https://www.tiktok.com/@honestpaws',
+        'https://twitter.com/honestpaws',
+        'https://www.pinterest.com/honestpaws/',
+        'https://www.crunchbase.com/organization/honest-paws',
+      ],
+    },
+    {
+      name: 'Vets Preferred',
+      url: 'https://www.vetspreferred.co',
+      kind: 'operating',
+      role: 'Founder',
+      onePetBrand: true,
+      sameAs: ['https://www.instagram.com/vetspreferred/'],
+    },
     { name: 'Bullets2Bandages', kind: 'operating', role: 'Co-Founder' },
-    { name: 'ServiceDogs.com', url: 'https://www.servicedogs.com', kind: 'operating', role: 'CEO', note: 'OnePet brand' },
-    { name: 'Total Vet', kind: 'operating', role: 'CEO', note: 'OnePet brand' },
-    { name: 'AdEspresso', kind: 'investment', role: 'Investor' },
-    { name: 'Sellbrite', kind: 'investment', role: 'Investor' },
-    { name: 'Shift.org', kind: 'investment', role: 'Investor' },
-    { name: 'Circufiber', kind: 'investment', role: 'Investor' },
+    { name: 'ServiceDogs.com', url: 'https://www.servicedogs.com', kind: 'operating', role: 'CEO', note: 'OnePet brand', onePetBrand: true },
+    { name: 'Total Vet', kind: 'operating', role: 'CEO', note: 'OnePet brand', onePetBrand: true },
+    {
+      // Bought by Erik personally. NOT a OnePet brand; never set onePetBrand.
+      name: 'Circufiber',
+      url: 'https://www.circufiber.com',
+      kind: 'acquired',
+      role: 'Owner',
+      note: 'acquired December 2026',
+      description: 'Brand of socks for people with diabetes, acquired by Erik Rivera in December 2026.',
+      sameAs: [
+        'https://www.facebook.com/CircufiberSocks',
+        'https://www.instagram.com/circufiber/',
+        'https://www.tiktok.com/@circufiber',
+        'https://twitter.com/circufiber',
+      ],
+    },
+    {
+      name: 'AdEspresso',
+      url: 'https://adespresso.com/',
+      kind: 'investment',
+      role: 'Investor',
+      sameAs: [
+        'https://www.wikidata.org/wiki/Q140460132',
+        'https://www.crunchbase.com/organization/adespresso',
+        'https://www.facebook.com/adespresso',
+        'https://www.instagram.com/adespresso/',
+        'https://x.com/adespresso',
+      ],
+    },
+    {
+      name: 'Sellbrite',
+      url: 'https://www.sellbrite.com/',
+      kind: 'investment',
+      role: 'Investor',
+      sameAs: [
+        'https://www.linkedin.com/company/sellbrite',
+        'https://www.crunchbase.com/organization/sellbrite',
+      ],
+    },
+    {
+      name: 'Shift.org',
+      url: 'https://www.shift.org/',
+      kind: 'investment',
+      role: 'Investor',
+      sameAs: [
+        'https://www.linkedin.com/school/shift.org/',
+        'https://www.crunchbase.com/organization/shift-12',
+      ],
+    },
   ] satisfies Venture[],
 
   timeline: [
     {
-      years: '2003–2007',
+      years: '2000–2004',
       organization: 'United States Naval Academy',
       role: 'Midshipman',
       url: 'https://www.usna.edu/',
       description: 'Graduated from the United States Naval Academy in Annapolis, Maryland.',
     },
     {
-      years: '2007–2013',
+      years: '2004–2010',
       organization: 'U.S. Navy',
-      role: 'Explosive Ordnance Disposal (EOD) Officer',
+      role: 'EOD (Special Operations) Officer',
       description:
-        'Served as a Navy EOD officer, leading teams through high-stakes environments where clarity and precision were non-negotiable.',
+        'Served as a Navy Explosive Ordnance Disposal (EOD) officer, leading teams through high-stakes environments where clarity and precision were non-negotiable.',
     },
     {
-      years: '2012–2016',
+      years: '2011–2016',
       organization: 'Bullets2Bandages',
       role: 'Co-Founder',
       description:
         'Co-founded a veteran-run venture that turned spent ammunition into products funding wounded-veteran charities.',
     },
     {
-      years: '2016–present',
+      years: '2015–present',
       organization: 'CertaPet',
       role: 'Founder',
       url: 'https://www.certapet.com',
@@ -221,14 +346,46 @@ export const ERIK = {
       description:
         'Built CertaPet into OnePet, the pet wellness holding company behind CertaPet, Honest Paws, Vets Preferred, ServiceDogs.com, and Total Vet.',
     },
+    {
+      years: 'December 2026',
+      organization: 'Circufiber',
+      role: 'Owner',
+      url: 'https://www.circufiber.com',
+      description: 'Personally acquired Circufiber, a brand of socks for people with diabetes.',
+    },
   ] satisfies TimelineEntry[],
 
   /**
-   * Genuine third-party coverage only. Populated by the off-site corroboration
-   * PRD; an empty list renders an honest "coverage is being collected" note
+   * Genuine third-party coverage only, each piece read before it was listed.
+   * Feeds Person.subjectOf and the visible press lists; an empty list renders an honest "coverage is being collected" note
    * rather than fabricated links.
    */
-  press: [] as PressMention[],
+  press: [
+    {
+      title: 'Bomb Tech Veterans Start a Bullet Jewelry Business',
+      publisher: 'CNBC',
+      url: 'https://www.cnbc.com/2011/11/11/bomb-tech-veterans-start-a-bullet-jewelry-business.html',
+      type: 'NewsArticle',
+      datePublished: '2011-11-11',
+      creditedAs: 'Erik Spalding',
+    },
+    {
+      title: 'Jewelry Line Packs Heat',
+      publisher: 'Fox News',
+      url: 'https://www.foxnews.com/lifestyle/jewelry-line-packs-heat',
+      type: 'NewsArticle',
+      datePublished: '2011-10-19',
+      creditedAs: 'Erik Spalding',
+    },
+    {
+      title: 'Erik Spalding, Co-Founder of Bullets2Bandages (INTERVIEW)',
+      publisher: 'Trend Hunter',
+      url: 'https://www.trendhunter.com/trends/erik-spalding',
+      type: 'Article',
+      datePublished: '2012-03-01',
+      creditedAs: 'Erik Spalding',
+    },
+  ] satisfies PressMention[],
 
   /**
    * Rendered directly under the "Investments" heading. Beyond being accurate,
@@ -249,4 +406,5 @@ export function sameAs(): string[] {
 }
 
 export const operatingVentures = ERIK.ventures.filter((v) => v.kind === 'operating');
+export const acquisitions = ERIK.ventures.filter((v) => v.kind === 'acquired');
 export const investments = ERIK.ventures.filter((v) => v.kind === 'investment');

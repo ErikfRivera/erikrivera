@@ -104,11 +104,49 @@ describe('homepage JSON-LD', () => {
     const person = nodes('index.html').find((n) => n['@type'] === 'Person');
     expect(person.worksFor['@id']).toBe('https://one.pet/#organization');
     expect(person.worksFor.name).toBe(ERIK.worksFor.name);
-    expect(person.alumniOf.name).toBe(ERIK.alumniOf.name);
+    expect(person.alumniOf[0].name).toBe(ERIK.alumniOf.name);
+    // Q1378038 (an EU directorate) shipped here once; pin the verified item.
+    expect(person.alumniOf[0].sameAs).toContain('https://www.wikidata.org/wiki/Q559549');
     expect(person.image.url).toBe(ERIK.imageUrl);
     expect(person.image.width).toBe(ERIK.imageWidth);
     expect(person.image.height).toBe(ERIK.imageHeight);
     expect(person.image.caption).toBe(ERIK.imageCaption);
+  });
+
+  it('carries the full name and every alias, and shows the aliases on the page', () => {
+    const person = nodes('index.html').find((n) => n['@type'] === 'Person');
+    expect(person.name).toBe('Erik Felipe Rivera');
+    expect(person.alternateName).toEqual(['Erik Rivera', 'Erik Rivera Spalding', 'Erik Spalding']);
+    expect(visibleText('index.html')).toContain(ERIK.alternateNames.join(', '));
+  });
+
+  it('owns Circufiber personally, outside OnePet', () => {
+    const graph = nodes('index.html');
+    const person = graph.find((n) => n['@type'] === 'Person');
+    const circufiber = graph.find((n) => n.name === 'Circufiber');
+    const onePet = graph.find((n) => n.name === 'OnePet');
+    expect(person.owns).toEqual([{ '@id': circufiber['@id'] }]);
+    expect(circufiber.parentOrganization).toBeUndefined();
+    expect(onePet.subOrganization).not.toContainEqual({ '@id': circufiber['@id'] });
+  });
+
+  it('defines every venture once and resolves every @id it references', () => {
+    const graph = nodes('index.html');
+    for (const venture of ERIK.ventures) {
+      expect(graph.filter((n) => n.name === venture.name), venture.name).toHaveLength(1);
+    }
+    const defined = new Set<string>();
+    const referenced = new Set<string>();
+    JSON.stringify(graph, (_key, value) => {
+      if (value?.['@id']) (Object.keys(value).length > 1 ? defined : referenced).add(value['@id']);
+      return value;
+    });
+    expect([...referenced].filter((id) => !defined.has(id))).toEqual([]);
+  });
+
+  it('is the only ProfilePage, since only it defines the Person', () => {
+    const types = PAGES.map((page) => nodes(page).find((n) => String(n['@type']).endsWith('Page'))['@type']);
+    expect(types).toEqual(['ProfilePage', 'AboutPage', 'WebPage']);
   });
 
   it('emits WebSite and WebPage nodes wired to the Person', () => {

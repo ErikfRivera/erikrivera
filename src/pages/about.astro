@@ -10,8 +10,8 @@ const description = ERIK.shortBio;
     <img
       class="headshot"
       src="/images/erik-rivera.jpg"
-      width="1200"
-      height="1200"
+      width={ERIK.imageWidth}
+      height={ERIK.imageHeight}
       alt="Erik Rivera, CEO of OnePet"
       decoding="async"
     />
@@ -55,7 +55,7 @@ const description = ERIK.shortBio;
         {ERIK.press.map((item) => (
           <li>
             <a href={item.url} rel="noopener"><span class="row-name">{item.title}</span></a>
-            <span class="row-note">{item.publisher}</span>
+            <span class="row-note">{item.creditedAs ? `${item.publisher} · as ${item.creditedAs}` : item.publisher}</span>
           </li>
         ))}
       </ul>
