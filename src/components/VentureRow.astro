@@ -1,5 +1,5 @@
 ---
-/** Name and role of one venture. The caller supplies the surrounding <li>. */
+/** Name of one venture and when it started. The caller supplies the surrounding <li>. */
 import type { Venture } from '../data/entity';
 
 interface Props {
@@ -7,10 +7,11 @@ interface Props {
 }
 
 const { venture } = Astro.props;
+const detail = [venture.note, venture.established && `Established ${venture.established}`].filter(Boolean).join(' · ');
 ---
 {venture.url ? (
   <a href={venture.url} rel="noopener"><span class="row-name">{venture.name}</span></a>
 ) : (
   <span class="row-name">{venture.name}</span>
 )}
-<span class="row-note">{venture.note ? `${venture.role} · ${venture.note}` : venture.role}</span>
+{detail && <span class="row-note">{detail}</span>}
