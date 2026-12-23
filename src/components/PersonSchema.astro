@@ -51,9 +51,9 @@ const organizationNodes = ventures.map((venture) => {
     '@id': orgId(venture),
     name: venture.name,
     ...(venture.url && { url: venture.url }),
+    ...(venture.established && { foundingDate: venture.established }),
     ...(isEmployer && {
       description: ERIK.worksFor.description,
-      foundingDate: ERIK.worksFor.foundingDate,
       employee: person,
       subOrganization: ventures.filter((v) => v.onePetBrand).map((v) => ({ '@id': orgId(v) })),
     }),

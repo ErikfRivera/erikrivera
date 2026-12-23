@@ -156,6 +156,17 @@ describe('homepage JSON-LD', () => {
     expect(source.indexOf('>Bullets2Bandages<')).toBeGreaterThan(start + nested.length);
   });
 
+  it('shows each confirmed founding year and matches it in the markup', () => {
+    const graph = nodes('index.html');
+    const text = visibleText('index.html').replace(/\s+/g, ' ');
+    for (const venture of ERIK.ventures) {
+      const year = 'established' in venture ? venture.established : undefined;
+      expect(graph.find((n) => n.name === venture.name).foundingDate, venture.name).toBe(year);
+      if (year) expect(text).toMatch(new RegExp(`${venture.name} (Holding company · )?Established ${year}`));
+    }
+    expect(text).toContain('Circufiber Acquired December 2026');
+  });
+
   it('owns Circufiber personally, outside OnePet', () => {
     const graph = nodes('index.html');
     const person = graph.find((n) => n['@type'] === 'Person');

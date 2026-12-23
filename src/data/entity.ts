@@ -23,7 +23,9 @@ export interface Venture {
   /** Renders under "Founded / Operate", "Acquired", or "Investments" respectively. */
   kind: 'operating' | 'acquired' | 'investment';
   role: VentureRole;
-  /** Optional qualifier shown next to the role in the visible ventures list. */
+  /** Year the company started: shown in the ventures list and emitted as foundingDate. Omit if unconfirmed. */
+  established?: string;
+  /** Optional qualifier shown in the visible ventures list. */
   note?: string;
   /** True for brands under OnePet: indented beneath it, and emits parentOrganization. */
   onePetBrand?: boolean;
@@ -121,7 +123,6 @@ export const ERIK = {
     '@id': 'https://one.pet/#organization',
     name: 'OnePet',
     url: 'https://one.pet',
-    foundingDate: '2017',
     description:
       'Pet wellness holding company behind CertaPet, Honest Paws, Vets Preferred, ServiceDogs.com, and Total Vet.',
   },
@@ -221,6 +222,7 @@ export const ERIK = {
       url: 'https://one.pet',
       kind: 'operating',
       role: 'CEO',
+      established: '2017',
       note: 'Holding company',
       sameAs: [
         'https://www.linkedin.com/company/onepet',
@@ -232,6 +234,7 @@ export const ERIK = {
       url: 'https://www.certapet.com',
       kind: 'operating',
       role: 'Founder',
+      established: '2015',
       onePetBrand: true,
       sameAs: [
         'https://www.linkedin.com/company/certapet',
@@ -266,7 +269,7 @@ export const ERIK = {
       onePetBrand: true,
       sameAs: ['https://www.instagram.com/vetspreferred/'],
     },
-    { name: 'Bullets2Bandages', kind: 'operating', role: 'Co-Founder' },
+    { name: 'Bullets2Bandages', kind: 'operating', role: 'Co-Founder', established: '2011' },
     { name: 'ServiceDogs.com', url: 'https://www.servicedogs.com', kind: 'operating', role: 'CEO', onePetBrand: true },
     { name: 'Total Vet', kind: 'operating', role: 'CEO', onePetBrand: true },
     {
@@ -275,7 +278,7 @@ export const ERIK = {
       url: 'https://www.circufiber.com',
       kind: 'acquired',
       role: 'Owner',
-      note: 'acquired December 2026',
+      note: 'Acquired December 2026',
       description: 'Brand of socks for people with diabetes, acquired by Erik Rivera in December 2026.',
       sameAs: [
         'https://www.facebook.com/CircufiberSocks',
