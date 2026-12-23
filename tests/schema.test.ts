@@ -120,6 +120,15 @@ describe('homepage JSON-LD', () => {
     expect(visibleText('index.html')).toContain(ERIK.alternateNames.join(', '));
   });
 
+  it('marks up every press item and shows it on the homepage', () => {
+    const person = nodes('index.html').find((n) => n['@type'] === 'Person');
+    expect(person.subjectOf.map((n: { url: string }) => n.url)).toEqual(ERIK.press.map((p) => p.url));
+    const episode = person.subjectOf.find((n: { '@type': string }) => n['@type'] === 'PodcastEpisode');
+    expect(episode.name).toContain('Erik Rivera');
+    expect(episode.partOfSeries).toEqual({ '@type': 'PodcastSeries', name: 'Hunting Influence' });
+    for (const item of ERIK.press) expect(visibleText('index.html')).toContain(item.title);
+  });
+
   it('owns Circufiber personally, outside OnePet', () => {
     const graph = nodes('index.html');
     const person = graph.find((n) => n['@type'] === 'Person');

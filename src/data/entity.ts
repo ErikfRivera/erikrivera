@@ -60,7 +60,8 @@ export interface PressMention {
   title: string;
   publisher: string;
   url: string;
-  type: 'NewsArticle' | 'Article';
+  /** For a PodcastEpisode, `publisher` is the name of the show. */
+  type: 'NewsArticle' | 'Article' | 'PodcastEpisode';
   datePublished: string;
   /** Set when the piece names him differently from this site. */
   creditedAs?: string;
@@ -361,6 +362,21 @@ export const ERIK = {
    * rather than fabricated links.
    */
   press: [
+    {
+      // Gives CertaPet's founding year as 2014; Erik confirmed 2015 for this site.
+      title: 'How CertaPet Built an ESA Platform Around Law, Clinical Standards, and Trust',
+      publisher: 'Military.com',
+      url: 'https://www.military.com/feature/2026/02/06/how-certapet-built-esa-platform-around-law-clinical-standards-and-trust.html',
+      type: 'Article',
+      datePublished: '2026-02-06',
+    },
+    {
+      title: 'Bringing Order to Entrepreneurship Chaos with Erik Rivera, Founder & CEO of Honest Paws',
+      publisher: 'Hunting Influence',
+      url: 'https://podimo.com/en/shows/hunting-influence/episode/8f68683b-d02f-4b78-9182-7c834e76e72f',
+      type: 'PodcastEpisode',
+      datePublished: '2021-06-23',
+    },
     {
       title: 'Bomb Tech Veterans Start a Bullet Jewelry Business',
       publisher: 'CNBC',
