@@ -91,6 +91,26 @@ const title = 'Erik Rivera — CEO of OnePet | Naval Academy Grad, Former Navy E
 
   <hr />
 
+  <section aria-labelledby="timeline-heading">
+    <h2 id="timeline-heading" class="section-label">Career timeline</h2>
+    <ol class="timeline">
+      {ERIK.timeline.map((entry) => (
+        <li>
+          <span class="timeline-years">{entry.years}</span>
+          {entry.url ? (
+            <a class="timeline-org" href={entry.url} rel="noopener">{entry.organization}</a>
+          ) : (
+            <span class="timeline-org">{entry.organization}</span>
+          )}
+          <span class="timeline-role">{entry.role}</span>
+          <p class="timeline-desc">{entry.description}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <hr />
+
   <section aria-labelledby="press-heading">
     <h2 id="press-heading" class="section-label">Press</h2>
     <ul class="rows">
@@ -123,5 +143,12 @@ const title = 'Erik Rivera — CEO of OnePet | Naval Academy Grad, Former Navy E
         <li><span class="principle-title">{principle}</span></li>
       ))}
     </ul>
+  </section>
+
+  <hr />
+
+  <section aria-labelledby="disambiguation-heading">
+    <h2 id="disambiguation-heading" class="section-label">Not to be confused with</h2>
+    <p class="prose">{ERIK.notToBeConfusedWith}</p>
   </section>
 </Base>

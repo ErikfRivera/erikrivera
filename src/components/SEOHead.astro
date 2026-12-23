@@ -10,9 +10,9 @@ import PersonSchema from './PersonSchema.astro';
 interface Props {
   title: string;
   description: string;
-  /** Site-root-relative path, e.g. '/' or '/about'. */
+  /** Site-root-relative path, e.g. '/' or '/press'. */
   path: string;
-  schemaMode?: 'home' | 'profile' | 'page';
+  schemaMode?: 'home' | 'page';
 }
 
 const { title, description, path, schemaMode = 'page' } = Astro.props;

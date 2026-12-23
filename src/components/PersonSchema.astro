@@ -9,7 +9,7 @@
 import { ERIK, acquisitions, sameAs, type PressMention, type Venture } from '../data/entity';
 
 interface Props {
-  mode: 'home' | 'profile' | 'page';
+  mode: 'home' | 'page';
   url: string;
   title: string;
   description: string;
@@ -165,14 +165,14 @@ const websiteNode = {
 
 // Google validates ProfilePage per page and needs mainEntity.name on it, so only
 // the page that defines the Person may be one.
-const PAGE_TYPE = { home: 'ProfilePage', profile: 'AboutPage', page: 'WebPage' } as const;
+const PAGE_TYPE = { home: 'ProfilePage', page: 'WebPage' } as const;
 
 const breadcrumb = {
   '@type': 'BreadcrumbList',
   '@id': `${url}#breadcrumb`,
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: ERIK.displayName, item: ERIK.canonicalUrl },
-    { '@type': 'ListItem', position: 2, name: mode === 'profile' ? 'About' : 'Press kit', item: url },
+    { '@type': 'ListItem', position: 2, name: 'Press kit', item: url },
   ],
 };
 
@@ -184,13 +184,14 @@ const pageNode = {
   description,
   isPartOf: { '@id': ERIK.websiteId },
   about: { '@id': ERIK.entityId },
-  ...(mode === 'page' ? {} : { mainEntity: { '@id': ERIK.entityId } }),
-  ...(mode === 'home' ? { dateModified: ERIK.lastUpdated } : { breadcrumb: { '@id': breadcrumb['@id'] } }),
+  ...(mode === 'home'
+    ? { mainEntity: { '@id': ERIK.entityId }, dateModified: ERIK.lastUpdated }
+    : { breadcrumb: { '@id': breadcrumb['@id'] } }),
   primaryImageOfPage: { '@id': IMAGE_ID },
   inLanguage: 'en-US',
 };
 
-// Non-home pages reference the Person by @id via pageNode.about / .mainEntity
+// Non-home pages reference the Person by @id via pageNode.about
 // instead of redefining the node (FR-3).
 const graph = mode === 'home'
   ? [personNode, ...organizationNodes, ...pressNodes, websiteNode, pageNode]

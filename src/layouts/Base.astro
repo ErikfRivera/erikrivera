@@ -6,14 +6,13 @@ interface Props {
   title: string;
   description: string;
   path: string;
-  schemaMode?: 'home' | 'profile' | 'page';
+  schemaMode?: 'home' | 'page';
 }
 
 const { title, description, path, schemaMode } = Astro.props;
 
 const nav = [
   { label: 'Home', href: '/' },
-  { label: 'About', href: '/about' },
   { label: 'Press kit', href: '/press' },
 ];
 const year = 2026;

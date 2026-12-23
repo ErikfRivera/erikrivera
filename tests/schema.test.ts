@@ -55,7 +55,7 @@ function decode(value: string): string {
     .replace(/&amp;/g, '&');
 }
 
-const PAGES = ['index.html', 'about.html', 'press.html'];
+const PAGES = ['index.html', 'press.html'];
 
 describe('canonical entity data', () => {
   it('keeps the short bio within the 160-character meta description budget', () => {
@@ -193,7 +193,7 @@ describe('homepage JSON-LD', () => {
 
   it('is the only ProfilePage, since only it defines the Person', () => {
     const types = PAGES.map((page) => nodes(page).find((n) => String(n['@type']).endsWith('Page'))['@type']);
-    expect(types).toEqual(['ProfilePage', 'AboutPage', 'WebPage']);
+    expect(types).toEqual(['ProfilePage', 'WebPage']);
   });
 
   it('emits WebSite and WebPage nodes wired to the Person', () => {
@@ -315,7 +315,7 @@ describe('canonical assets', () => {
     expect(person.image.url).toBe(ERIK.imageUrl);
   });
 
-  it('serves a sitemap listing all three entity pages', () => {
+  it('serves a sitemap listing both entity pages', () => {
     const index = html('sitemap-index.xml');
     expect(index).toContain('sitemap-0.xml');
     // An empty path is equivalent to `/` (RFC 3986 6.2.3), so accept either
@@ -325,9 +325,14 @@ describe('canonical assets', () => {
     );
     expect(listed).toEqual([
       'https://www.erikrivera.com',
-      'https://www.erikrivera.com/about',
       'https://www.erikrivera.com/press',
     ]);
+  });
+
+  it('retires /about with a permanent redirect and no leftover links', () => {
+    const { redirects } = JSON.parse(readFileSync('vercel.json', 'utf8'));
+    expect(redirects).toContainEqual({ source: '/about', destination: '/', permanent: true });
+    for (const page of PAGES) expect(html(page)).not.toContain('href="/about"');
   });
 
   it('allows all crawlers and advertises the sitemap', () => {
