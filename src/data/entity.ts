@@ -153,8 +153,8 @@ export const ERIK = {
    * the 1200x630 crop feeds og:image / twitter:image.
    */
   imageUrl: 'https://www.erikrivera.com/images/erik-rivera.jpg',
-  imageWidth: 1200,
-  imageHeight: 1200,
+  imageWidth: 400,
+  imageHeight: 400,
   ogImageUrl: 'https://www.erikrivera.com/images/erik-rivera-og.jpg',
   ogImageWidth: 1200,
   ogImageHeight: 630,

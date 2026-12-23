@@ -63,19 +63,12 @@ public/images/              Permanent headshot assets
 These four cannot be done from the repo. They are the remaining gap between what is
 deployed and a claimable Knowledge Panel.
 
-### 1. Replace the placeholder headshot — blocking
+### 1. Replace the headshot with a larger original
 
-`public/images/erik-rivera.jpg` and `erik-rivera-og.jpg` are currently **generated
-"ER" monogram placeholders**, not photographs. They exist so that nothing 404s (the
-previously-deployed site referenced `/images/erik-rivera.jpg`, which did not exist and
-301'd to the homepage — meaning the `ImageObject` in its schema resolved to HTML).
-
-Replace both files in place, keeping the exact filenames:
-
-| File | Size | Notes |
-| --- | --- | --- |
-| `public/images/erik-rivera.jpg` | 1200×1200 square | ≤400 KB, face-forward, neutral background, no watermark |
-| `public/images/erik-rivera-og.jpg` | 1200×630 | Same shoot, same crop feel, face left-of-centre |
+`public/images/erik-rivera.jpg` is the real photo, but only 400×400. Swap in a version
+of at least 1200×1200 when one is available, keeping the exact filename, and update
+`imageWidth` / `imageHeight` in `entity.ts` to match. Do not upscale the small file.
+`erik-rivera-og.jpg` (1200×630) is a social card built from the same photo.
 
 Use the same photo everywhere off-site — LinkedIn, X, Crunchbase, Wellfound — so
 Google sees one face for one entity.
