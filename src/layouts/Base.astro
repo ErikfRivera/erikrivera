@@ -198,6 +198,17 @@ const year = 2026;
 
       .rows li:first-child { border-top: 1px solid var(--line); }
 
+      /* A parent company with its brands indented beneath it */
+      .rows .row-group { flex-wrap: wrap; row-gap: 13px; padding-bottom: 0; }
+      .rows--nested {
+        flex-basis: 100%;
+        margin-left: 6px;
+        margin-bottom: 13px;
+        padding-left: 20px;
+        border-left: 1px solid var(--line);
+      }
+      .rows--nested li:first-child { border-top: none; }
+
       .row-name { font-size: 15px; font-weight: 400; }
       .row-note { font-size: 13px; color: var(--mid); flex-shrink: 0; text-align: right; }
 

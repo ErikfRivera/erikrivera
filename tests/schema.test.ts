@@ -145,6 +145,17 @@ describe('homepage JSON-LD', () => {
     expect(dates).toEqual([...dates].sort().reverse());
   });
 
+  it('nests exactly the OnePet brands under OnePet, with other ventures after them', () => {
+    const source = html('index.html');
+    const start = source.indexOf('aria-label="OnePet brands"');
+    const nested = source.slice(start, source.indexOf('</ul>', start));
+    for (const venture of ERIK.ventures) {
+      const isBrand = 'onePetBrand' in venture && venture.onePetBrand;
+      expect(nested.includes(`>${venture.name}<`), venture.name).toBe(isBrand);
+    }
+    expect(source.indexOf('>Bullets2Bandages<')).toBeGreaterThan(start + nested.length);
+  });
+
   it('owns Circufiber personally, outside OnePet', () => {
     const graph = nodes('index.html');
     const person = graph.find((n) => n['@type'] === 'Person');

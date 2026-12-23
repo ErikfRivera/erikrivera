@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import { ERIK, operatingVentures, acquisitions, investments } from '../data/entity';
+import VentureRow from '../components/VentureRow.astro';
+import { ERIK, onePet, onePetBrands, otherOperatingVentures, acquisitions, investments } from '../data/entity';
 
 const title = 'Erik Rivera — CEO of OnePet | Naval Academy Grad, Former Navy EOD Officer';
 ---
@@ -58,16 +59,13 @@ const title = 'Erik Rivera — CEO of OnePet | Naval Academy Grad, Former Navy E
 
     <h3 class="sub-label">Founded / Operate</h3>
     <ul class="rows">
-      {operatingVentures.map((venture) => (
-        <li>
-          {venture.url ? (
-            <a href={venture.url} rel="noopener"><span class="row-name">{venture.name}</span></a>
-          ) : (
-            <span class="row-name">{venture.name}</span>
-          )}
-          <span class="row-note">{venture.note ? `${venture.role} · ${venture.note}` : venture.role}</span>
-        </li>
-      ))}
+      <li class="row-group">
+        <VentureRow venture={onePet} />
+        <ul class="rows rows--nested" aria-label="OnePet brands">
+          {onePetBrands.map((venture) => <li><VentureRow venture={venture} /></li>)}
+        </ul>
+      </li>
+      {otherOperatingVentures.map((venture) => <li><VentureRow venture={venture} /></li>)}
     </ul>
 
     <h3 class="sub-label">Acquired</h3>

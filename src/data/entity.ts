@@ -25,7 +25,7 @@ export interface Venture {
   role: VentureRole;
   /** Optional qualifier shown next to the role in the visible ventures list. */
   note?: string;
-  /** True for brands under the OnePet umbrella; emits parentOrganization. */
+  /** True for brands under OnePet: indented beneath it, and emits parentOrganization. */
   onePetBrand?: boolean;
   description?: string;
   /**
@@ -221,6 +221,7 @@ export const ERIK = {
       url: 'https://one.pet',
       kind: 'operating',
       role: 'CEO',
+      note: 'Holding company',
       sameAs: [
         'https://www.linkedin.com/company/onepet',
         'https://www.crunchbase.com/organization/onepet',
@@ -266,8 +267,8 @@ export const ERIK = {
       sameAs: ['https://www.instagram.com/vetspreferred/'],
     },
     { name: 'Bullets2Bandages', kind: 'operating', role: 'Co-Founder' },
-    { name: 'ServiceDogs.com', url: 'https://www.servicedogs.com', kind: 'operating', role: 'CEO', note: 'OnePet brand', onePetBrand: true },
-    { name: 'Total Vet', kind: 'operating', role: 'CEO', note: 'OnePet brand', onePetBrand: true },
+    { name: 'ServiceDogs.com', url: 'https://www.servicedogs.com', kind: 'operating', role: 'CEO', onePetBrand: true },
+    { name: 'Total Vet', kind: 'operating', role: 'CEO', onePetBrand: true },
     {
       // Bought by Erik personally. NOT a OnePet brand; never set onePetBrand.
       name: 'Circufiber',
@@ -522,6 +523,12 @@ export function sameAs(): string[] {
   return urls;
 }
 
-export const operatingVentures = ERIK.ventures.filter((v) => v.kind === 'operating');
+const ventures: readonly Venture[] = ERIK.ventures;
+/** OnePet and its brands render nested; the other operating ventures follow them. */
+export const onePet = ventures.find((v) => v.name === ERIK.worksFor.name)!;
+export const onePetBrands = ventures.filter((v) => v.onePetBrand);
+export const otherOperatingVentures = ventures.filter(
+  (v) => v.kind === 'operating' && v !== onePet && !v.onePetBrand,
+);
 export const acquisitions = ERIK.ventures.filter((v) => v.kind === 'acquired');
 export const investments = ERIK.ventures.filter((v) => v.kind === 'investment');
