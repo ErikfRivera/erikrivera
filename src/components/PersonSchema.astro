@@ -6,7 +6,7 @@
  * Every other page REFERENCES it by `@id` so there is exactly one Person node
  * for the entity across the whole site (FR-2, FR-3).
  */
-import { ERIK, acquisitions, sameAs, type Venture } from '../data/entity';
+import { ERIK, acquisitions, sameAs, type PressMention, type Venture } from '../data/entity';
 
 interface Props {
   mode: 'home' | 'profile' | 'page';
@@ -62,6 +62,32 @@ const organizationNodes = ventures.map((venture) => {
     ...(/founder/i.test(venture.role) && { founder: person }),
     ...(venture.kind === 'investment' && { funder: person }),
     ...(venture.sameAs && { sameAs: [...venture.sameAs] }),
+  };
+});
+
+const press: readonly PressMention[] = ERIK.press;
+const pressId = (item: PressMention) => `${item.url}#${item.type === 'PodcastEpisode' ? 'episode' : 'article'}`;
+
+/**
+ * One node per press item, linked by @id to Erik and to the company it covers.
+ * `about` is reserved for main subjects; a quote or passing credit is `mentions`.
+ */
+const pressNodes = press.map((item) => {
+  const venture = ventures.find((v) => v.name === item.company);
+  if (!venture) throw new Error(`Press item "${item.title}" names unknown company "${item.company}"`);
+  const company = { '@id': orgId(venture) };
+  const about = [...(item.coverage === 'about' ? [person] : []), ...(item.companyIsSubject ? [company] : [])];
+  const mentions = [...(item.coverage === 'mentions' ? [person] : []), ...(item.companyIsSubject ? [] : [company])];
+  return {
+    '@type': item.type,
+    '@id': pressId(item),
+    ...(item.type === 'PodcastEpisode'
+      ? { name: item.title, partOfSeries: { '@type': 'PodcastSeries', name: item.publisher } }
+      : { headline: item.title, publisher: { '@type': 'Organization', name: item.publisher } }),
+    url: item.url,
+    datePublished: item.datePublished,
+    ...(about.length > 0 && { about }),
+    ...(mentions.length > 0 && { mentions }),
   };
 });
 
@@ -122,14 +148,7 @@ const personNode = {
   knowsAbout: ERIK.knowsAbout.map((topic) =>
     'sameAs' in topic ? { '@type': 'Thing', name: topic.name, sameAs: topic.sameAs } : topic.name,
   ),
-  subjectOf: ERIK.press.map((item) => ({
-    '@type': item.type,
-    ...(item.type === 'PodcastEpisode'
-      ? { name: item.title, partOfSeries: { '@type': 'PodcastSeries', name: item.publisher } }
-      : { headline: item.title, publisher: { '@type': 'Organization', name: item.publisher } }),
-    url: item.url,
-    datePublished: item.datePublished,
-  })),
+  subjectOf: press.filter((item) => item.coverage === 'about').map((item) => ({ '@id': pressId(item) })),
   sameAs: sameAs(),
 };
 
@@ -174,7 +193,7 @@ const pageNode = {
 // Non-home pages reference the Person by @id via pageNode.about / .mainEntity
 // instead of redefining the node (FR-3).
 const graph = mode === 'home'
-  ? [personNode, ...organizationNodes, websiteNode, pageNode]
+  ? [personNode, ...organizationNodes, ...pressNodes, websiteNode, pageNode]
   : [websiteNode, pageNode, breadcrumb];
 
 // Escape any "</script" sequence so the JSON can never break out of the tag.

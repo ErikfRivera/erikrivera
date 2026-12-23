@@ -120,13 +120,29 @@ describe('homepage JSON-LD', () => {
     expect(visibleText('index.html')).toContain(ERIK.alternateNames.join(', '));
   });
 
-  it('marks up every press item and shows it on the homepage', () => {
-    const person = nodes('index.html').find((n) => n['@type'] === 'Person');
-    expect(person.subjectOf.map((n: { url: string }) => n.url)).toEqual(ERIK.press.map((p) => p.url));
-    const episode = person.subjectOf.find((n: { '@type': string }) => n['@type'] === 'PodcastEpisode');
-    expect(episode.name).toContain('Erik Rivera');
-    expect(episode.partOfSeries).toEqual({ '@type': 'PodcastSeries', name: 'Hunting Influence' });
-    for (const item of ERIK.press) expect(visibleText('index.html')).toContain(item.title);
+  it('marks up every press item once, linked to Erik and its company', () => {
+    const graph = nodes('index.html');
+    const person = graph.find((n) => n['@type'] === 'Person');
+    const text = visibleText('index.html');
+    for (const item of ERIK.press) {
+      const matches = graph.filter((n) => n.url === item.url);
+      expect(matches, item.url).toHaveLength(1);
+      const node = matches[0];
+      const company = graph.find((n) => n.name === item.company);
+      expect(node['@type']).toBe(item.type);
+      expect(node.headline ?? node.name).toBe(item.title);
+      expect(node[item.coverage]).toContainEqual({ '@id': ERIK.entityId });
+      expect(node[item.companyIsSubject ? 'about' : 'mentions']).toContainEqual({ '@id': company['@id'] });
+      expect(text).toContain(item.title);
+    }
+    const about = ERIK.press.filter((p) => p.coverage === 'about').map((p) => p.url);
+    const subjectOf = person.subjectOf.map((ref: { '@id': string }) => graph.find((n) => n['@id'] === ref['@id']).url);
+    expect(subjectOf).toEqual(about);
+  });
+
+  it('lists press newest first', () => {
+    const dates = ERIK.press.map((p) => p.datePublished);
+    expect(dates).toEqual([...dates].sort().reverse());
   });
 
   it('owns Circufiber personally, outside OnePet', () => {

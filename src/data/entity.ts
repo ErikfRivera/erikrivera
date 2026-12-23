@@ -63,6 +63,15 @@ export interface PressMention {
   /** For a PodcastEpisode, `publisher` is the name of the show. */
   type: 'NewsArticle' | 'Article' | 'PodcastEpisode';
   datePublished: string;
+  /**
+   * 'about' when Erik is a main subject (feeds Person.subjectOf), 'mentions'
+   * when he is only named or quoted. Do not promote a quote to 'about'.
+   */
+  coverage: 'about' | 'mentions';
+  /** `name` of the venture the piece covers; it must match an entry in `ventures`. */
+  company: string;
+  /** False when the company, like Erik, is only mentioned in a wider piece. */
+  companyIsSubject: boolean;
   /** Set when the piece names him differently from this site. */
   creditedAs?: string;
 }
@@ -358,7 +367,8 @@ export const ERIK = {
 
   /**
    * Genuine third-party coverage only, each piece read before it was listed.
-   * Feeds Person.subjectOf and the visible press lists; an empty list renders an honest "coverage is being collected" note
+   * Newest first. No press releases, sponsored posts, or reviews. Each item becomes
+   * a node in the homepage graph and a row in the visible press lists; an empty list renders an honest "coverage is being collected" note
    * rather than fabricated links.
    */
   press: [
@@ -369,6 +379,19 @@ export const ERIK = {
       url: 'https://www.military.com/feature/2026/02/06/how-certapet-built-esa-platform-around-law-clinical-standards-and-trust.html',
       type: 'Article',
       datePublished: '2026-02-06',
+      coverage: 'about',
+      company: 'CertaPet',
+      companyIsSubject: true,
+    },
+    {
+      title: 'Pet wellness: new solutions for anxiety, low mood and pain',
+      publisher: 'GlobalPETS',
+      url: 'https://globalpetindustry.com/article/pet-wellness-new-solutions-for-anxiety-low-mood-and-pain/',
+      type: 'Article',
+      datePublished: '2024-11-22',
+      coverage: 'mentions',
+      company: 'Honest Paws',
+      companyIsSubject: false,
     },
     {
       title: 'Bringing Order to Entrepreneurship Chaos with Erik Rivera, Founder & CEO of Honest Paws',
@@ -376,21 +399,63 @@ export const ERIK = {
       url: 'https://podimo.com/en/shows/hunting-influence/episode/8f68683b-d02f-4b78-9182-7c834e76e72f',
       type: 'PodcastEpisode',
       datePublished: '2021-06-23',
+      coverage: 'about',
+      company: 'Honest Paws',
+      companyIsSubject: true,
     },
     {
-      title: 'Bomb Tech Veterans Start a Bullet Jewelry Business',
-      publisher: 'CNBC',
-      url: 'https://www.cnbc.com/2011/11/11/bomb-tech-veterans-start-a-bullet-jewelry-business.html',
-      type: 'NewsArticle',
-      datePublished: '2011-11-11',
+      // Names the co-founder "Erik Rivera", which ties the Spalding-era coverage to him.
+      title: 'Bullets2Bandages – Customized Products, Made From Upcycled Military Ammunition 100% Made And Sourced In The United States',
+      publisher: 'SuperbCrew',
+      url: 'https://superbcrew.com/bullets2bandages-customized-products-made-from-upcycled-military-ammunition-100-made-and-sourced-in-the-united-states/',
+      type: 'Article',
+      datePublished: '2018-04-23',
+      coverage: 'mentions',
+      company: 'Bullets2Bandages',
+      companyIsSubject: true,
+    },
+    {
+      // Names the co-founder "Erik Rivera", which ties the Spalding-era coverage to him.
+      title: 'Meet Eric Montgomery of Bullets2Bandages in Mission Gorge',
+      publisher: 'SDVoyager',
+      url: 'https://sdvoyager.com/interview/meet-eric-montgomery-bullets2bandages-mission-gorge/',
+      type: 'Article',
+      datePublished: '2017-11-30',
+      coverage: 'mentions',
+      company: 'Bullets2Bandages',
+      companyIsSubject: true,
+    },
+    {
+      title: 'Get Fired Up With These Six-Shooter Shot Glasses',
+      publisher: 'Maxim',
+      url: 'https://www.maxim.com/gear/bullets2bandages-six-shooter-shot-glasses-2016-04/',
+      type: 'Article',
+      datePublished: '2016-04-27',
+      coverage: 'mentions',
+      company: 'Bullets2Bandages',
+      companyIsSubject: true,
       creditedAs: 'Erik Spalding',
     },
     {
-      title: 'Jewelry Line Packs Heat',
-      publisher: 'Fox News',
-      url: 'https://www.foxnews.com/lifestyle/jewelry-line-packs-heat',
+      title: 'Day #4: The Season’s Quirkiest Gifts Under $50',
+      publisher: 'Entrepreneur',
+      url: 'https://www.entrepreneur.com/starting-a-business/gift-guide-quirky/225081',
+      type: 'Article',
+      datePublished: '2012-11-29',
+      coverage: 'mentions',
+      company: 'Bullets2Bandages',
+      companyIsSubject: false,
+      creditedAs: 'Erik Spalding',
+    },
+    {
+      title: 'On a mission: Jogging across the US in name of veterans',
+      publisher: 'NBC News',
+      url: 'https://www.nbcnews.com/news/us-news/mission-jogging-across-us-name-veterans-flna921550',
       type: 'NewsArticle',
-      datePublished: '2011-10-19',
+      datePublished: '2012-08-03',
+      coverage: 'mentions',
+      company: 'Bullets2Bandages',
+      companyIsSubject: false,
       creditedAs: 'Erik Spalding',
     },
     {
@@ -399,6 +464,42 @@ export const ERIK = {
       url: 'https://www.trendhunter.com/trends/erik-spalding',
       type: 'Article',
       datePublished: '2012-03-01',
+      coverage: 'about',
+      company: 'Bullets2Bandages',
+      companyIsSubject: true,
+      creditedAs: 'Erik Spalding',
+    },
+    {
+      title: 'Bomb Tech Veterans Start a Bullet Jewelry Business',
+      publisher: 'CNBC',
+      url: 'https://www.cnbc.com/2011/11/11/bomb-tech-veterans-start-a-bullet-jewelry-business.html',
+      type: 'NewsArticle',
+      datePublished: '2011-11-11',
+      coverage: 'about',
+      company: 'Bullets2Bandages',
+      companyIsSubject: true,
+      creditedAs: 'Erik Spalding',
+    },
+    {
+      title: 'Bullets2Bandages, Turning Ammo Into Accessories',
+      publisher: 'Fox News',
+      url: 'https://www.foxnews.com/lifestyle/bullets2bandages-turning-ammo-into-accessories',
+      type: 'NewsArticle',
+      datePublished: '2011-10-22',
+      coverage: 'about',
+      company: 'Bullets2Bandages',
+      companyIsSubject: true,
+      creditedAs: 'Erik Spalding',
+    },
+    {
+      title: 'Jewelry Line Packs Heat',
+      publisher: 'Fox News',
+      url: 'https://www.foxnews.com/lifestyle/jewelry-line-packs-heat',
+      type: 'NewsArticle',
+      datePublished: '2011-10-19',
+      coverage: 'about',
+      company: 'Bullets2Bandages',
+      companyIsSubject: true,
       creditedAs: 'Erik Spalding',
     },
   ] satisfies PressMention[],
