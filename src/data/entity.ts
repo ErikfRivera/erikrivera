@@ -331,7 +331,7 @@ export const ERIK = {
         'Co-founded a veteran-run venture that turned spent ammunition into products funding wounded-veteran charities.',
     },
     {
-      years: '2016–present',
+      years: '2015–present',
       organization: 'CertaPet',
       role: 'Founder',
       url: 'https://www.certapet.com',
