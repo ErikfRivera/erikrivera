@@ -124,10 +124,11 @@ const personNode = {
   ),
   subjectOf: ERIK.press.map((item) => ({
     '@type': item.type,
-    headline: item.title,
+    ...(item.type === 'PodcastEpisode'
+      ? { name: item.title, partOfSeries: { '@type': 'PodcastSeries', name: item.publisher } }
+      : { headline: item.title, publisher: { '@type': 'Organization', name: item.publisher } }),
     url: item.url,
     datePublished: item.datePublished,
-    publisher: { '@type': 'Organization', name: item.publisher },
   })),
   sameAs: sameAs(),
 };

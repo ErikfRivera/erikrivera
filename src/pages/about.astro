@@ -55,7 +55,7 @@ const description = ERIK.shortBio;
         {ERIK.press.map((item) => (
           <li>
             <a href={item.url} rel="noopener"><span class="row-name">{item.title}</span></a>
-            <span class="row-note">{item.creditedAs ? `${item.publisher} · as ${item.creditedAs}` : item.publisher}</span>
+            <span class="row-note">{[item.publisher, item.type === 'PodcastEpisode' && 'Podcast', item.creditedAs && `as ${item.creditedAs}`].filter(Boolean).join(' · ')}</span>
           </li>
         ))}
       </ul>
